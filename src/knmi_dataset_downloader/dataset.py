@@ -26,6 +26,7 @@ from .defaults import (
     DEFAULT_DATASET_VERSION,
     DEFAULT_MAX_CONCURRENT,
     DEFAULT_OUTPUT_DIR,
+    FILENAME_TIME_PREFIXES,
     get_default_date_range,
 )
 from .knmi_dataset_api.api_client import ApiClient
@@ -121,6 +122,13 @@ def _api_utc_iso(dt: datetime) -> str:
     return dt.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S+00:00")
 
 
+def _filename_stamp(dt: datetime) -> str:
+    """Format *dt* as the UTC ``YYYYmmddHHMM`` stamp used in KNMI file names."""
+    if dt.tzinfo is None:
+        dt = dt.astimezone()
+    return dt.astimezone(UTC).strftime("%Y%m%d%H%M")
+
+
 async def get_files_list(
     context: DownloadContext,
     start_date: datetime | None = None,
@@ -144,12 +152,21 @@ async def get_files_list(
         start_date = default_start if start_date is None else start_date
         end_date = default_end if end_date is None else end_date
 
-    begin = _api_utc_iso(start_date)
-    end_iso = _api_utc_iso(end_date)
+    prefix = FILENAME_TIME_PREFIXES.get(context.dataset_name)
+    if prefix is None:
+        order_by = GetOrderByQueryParameterType.LastModified
+        begin = _api_utc_iso(start_date)
+        end_iso = _api_utc_iso(end_date)
+    else:
+        # Match the observation time in the file name; "<end>.nc" keeps the
+        # file at the end time itself in the (inclusive) range.
+        order_by = GetOrderByQueryParameterType.Filename
+        begin = f"{prefix}{_filename_stamp(start_date)}"
+        end_iso = f"{prefix}{_filename_stamp(end_date)}.nc"
 
     config = FilesRequestBuilder.FilesRequestBuilderGetQueryParameters(
         max_keys=limit,
-        order_by=GetOrderByQueryParameterType.LastModified,
+        order_by=order_by,
         sorting=GetSortingQueryParameterType.Desc,
         begin=begin,
         end=end_iso,

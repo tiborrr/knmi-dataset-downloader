@@ -8,7 +8,11 @@ import httpx
 import pytest
 import pytest_asyncio
 
-from src.knmi_dataset_downloader import DownloadStats
+from src.knmi_dataset_downloader import (
+    DEFAULT_DATASET_NAME,
+    DEFAULT_DATASET_VERSION,
+    DownloadStats,
+)
 from src.knmi_dataset_downloader.dataset import DownloadContext, initialize_client
 from tests.integration.api_helpers import RunKnmiApiCall, run_or_skip_on_429
 from tests.integration.harness import CliDownloadSession, KnmiDownloaderSession
@@ -63,8 +67,8 @@ async def knmi_downloader_session(
     context = DownloadContext(
         client=client,
         http_client=http_client,
-        dataset_name="Actuele10mindataKNMIstations",
-        version="2",
+        dataset_name=DEFAULT_DATASET_NAME,
+        version=DEFAULT_DATASET_VERSION,
         output_dir=data_dir,
         stats=DownloadStats(),
     )
