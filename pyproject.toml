@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "knmi-dataset-downloader"
-version = "1.15.0"
+version = "1.16.0"
 description = "A downloader for KNMI weather datasets"
 readme = "README.md"
 authors = [
@@ -26,6 +26,7 @@ dependencies = [
 
 [project.scripts]
 knmi-download = "knmi_dataset_downloader.cli:main"
+knmi-edr = "knmi_dataset_downloader.edr_cli:main"
 
 [tool.uv.build-backend]
 wheel-exclude = [".DS_Store"]
