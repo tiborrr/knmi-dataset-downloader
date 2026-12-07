@@ -10,7 +10,7 @@ import httpx
 import pytest
 
 from src.knmi_dataset_downloader import edr_cli
-from src.knmi_dataset_downloader.dataset import _filename_stamp  # pyright: ignore[reportPrivateUsage]
+from src.knmi_dataset_downloader.dataset import _filename_stamp
 from src.knmi_dataset_downloader.edr import (
     MAX_DATAPOINTS_PER_REQUEST,
     AmbiguousMatchError,
@@ -24,6 +24,7 @@ from src.knmi_dataset_downloader.edr import (
     match_station,
     parse_collection,
     parse_coverage,
+    parse_datetime,
     parse_duration,
     parse_parameters,
     parse_stations,
@@ -275,8 +276,8 @@ class FakeEdr:
     def _series(request: httpx.Request) -> httpx.Response:
         names = request.url.params["parameter-name"].split(",")
         start_s, end_s = request.url.params["datetime"].split("/")
-        start = datetime.fromisoformat(start_s)
-        end = datetime.fromisoformat(end_s)
+        start = parse_datetime(start_s)
+        end = parse_datetime(end_s)
         # Only return the first and last time stamp of each chunk, enough to
         # check merging and boundary de-duplication.
         times = [start, end] if end > start else [start]
