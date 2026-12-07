@@ -33,10 +33,10 @@ wheel-exclude = [".DS_Store"]
 
 [dependency-groups]
 dev = [
-    "basedpyright>=1.40.1",
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
     "ruff>=0.16.10",
+    "ty>=1.3.0",
 ]
 
 [tool.ruff]
@@ -97,22 +97,31 @@ ignore = [
     "PT018",   # Composite assertion statements
     "S101",    # Asserts allowed in tests
     "TC",      # Type checking blocks not needed in tests
+    "TID251",  # Tests may use typing.Any for mock JSON payloads
 ]
 "src/knmi_dataset_downloader/cli.py" = [
     "S101",    # Assert api_key is not None after check
 ]
 
-[tool.basedpyright]
-pythonVersion = "3.14"
-typeCheckingMode = "strict"
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"typing.Any".msg = "Any switches type checking off. Use a precise type, `object`, a TypedDict, a Protocol or a TypeVar."
+"typing_extensions.Any".msg = "Any switches type checking off. Use a precise type, `object`, a TypedDict, a Protocol or a TypeVar."
+
+[tool.ty.src]
 include = ["src", "tests"]
-exclude = [
-    "**/knmi_dataset_api/**",
-    "**/.venv",
-    "**/site-packages",
-]
-venvPath = "."
-venv = ".venv"
+exclude = ["**/knmi_dataset_api/**"]
+
+[tool.ty.environment]
+python-version = "3.14"
+
+[tool.ty.analysis]
+# Only `# ty: ignore[<rule>]` silences a diagnostic; a bare `# type: ignore` does not.
+respect-type-ignore-comments = false
+
+[tool.ty.rules]
+all = "error"
+unsound-assignment = "ignore"
+truthiness-test-of-none-union = "ignore"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

@@ -215,7 +215,7 @@ Heavy use of the **anonymous** Open Data API can result in **HTTP 429**; KNMI ma
 ## Developing
 
 - **Tests:** `pytest` with `pytest-asyncio` (`uv run pytest` or `pytest tests` with dev deps installed).
-- **Lint / types:** `uv run ruff check src tests`, `uv run basedpyright src tests` (see `pyproject.toml`).
+- **Lint / types:** `uv run ruff check src tests`, `uv run ty check` (see `pyproject.toml`).
 - **Integration tests** call the real KNMI API; they may **skip** on 429. The EDR tests in `tests/integration/test_edr.py` are skipped unless `KNMI_EDR_API_KEY` is set.
 
 ### KNMI Open Data API client (Kiota)
