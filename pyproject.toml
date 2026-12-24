@@ -21,7 +21,7 @@ dependencies = [
     "microsoft-kiota-serialization-text==1.19.1",
     "microsoft-kiota-serialization-form==1.19.1",
     "microsoft-kiota-serialization-multipart==1.19.1",
-    "tqdm==4.70.1",
+    "tqdm==4.70.2",
 ]
 
 [project.scripts]
